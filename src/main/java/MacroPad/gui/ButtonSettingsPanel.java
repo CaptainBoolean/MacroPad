@@ -354,7 +354,7 @@ public class ButtonSettingsPanel extends VBox {
             FileChooser fileChooser = new FileChooser();
             fileChooser.setTitle("Select Audio Path");
             fileChooser.getExtensionFilters().add(
-                    new FileChooser.ExtensionFilter("Audio Files", "*.mp3")
+                    new FileChooser.ExtensionFilter("Audio Files", "*.mp3", "*.wav")
             );
 
             Window window = getScene() != null

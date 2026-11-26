@@ -4,6 +4,7 @@ import MacroPad.macro.Macro;
 import javazoom.jl.player.Player;
 
 import javax.sound.sampled.*;
+import java.io.BufferedInputStream;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -52,7 +53,8 @@ public class AudioMacro implements Macro {
             }
 
             if (inputStream != null) {
-                try (AudioInputStream audioStream = AudioSystem.getAudioInputStream(inputStream)) {
+                try (InputStream bufferedStream = new BufferedInputStream(inputStream);
+                     AudioInputStream audioStream = AudioSystem.getAudioInputStream(bufferedStream)) {
                     wavAudioFormat = audioStream.getFormat();
                     wavAudioBytes = audioStream.readAllBytes();
                 }
