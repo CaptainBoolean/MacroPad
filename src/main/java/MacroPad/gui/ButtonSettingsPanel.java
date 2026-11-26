@@ -38,6 +38,15 @@ public class ButtonSettingsPanel extends VBox {
     private final CheckBox allowOverlapCheckBox = new CheckBox();
     private final HBox audioFileSettings = new HBox(10, audioPathField, audioPathBrowseButton);
 
+    private final TextField gifPathField = new TextField();
+    private final Button gifPathBrowseButton = new Button("Browse...");
+    private final HBox gifFileSettings = new HBox(10, gifPathField, gifPathBrowseButton);
+    private final Label gifLabel = new Label("GIF File");
+    private final Label gifXPositionLabel = new Label("Position X");
+    private final Label gifYPositionLabel = new Label("Position Y");
+    private final TextField gifXPositionField = new TextField("100");
+    private final TextField gifYPositionField = new TextField("100");
+
     private final Label counterXPositionLabel =  new Label("Position X");
     private final Label counterYPositionLabel =  new Label("Position Y");
     private final TextField counterXPositionField = new TextField("100");
@@ -65,6 +74,7 @@ public class ButtonSettingsPanel extends VBox {
 
         setupGlobalSettings();
         setupAudioSettings();
+        setupGifSettings();
         setupButtonActions();
 
         getChildren().addAll(
@@ -90,6 +100,7 @@ public class ButtonSettingsPanel extends VBox {
         loadSelectedName();
         macroTypeBox.setValue(configManager.getSelectedMacroType());
         loadSelectedAudioSettings();
+        loadSelectedGifSettings();
         loadSelectedCounterPosition();
 
         updateSettings();
@@ -164,7 +175,17 @@ public class ButtonSettingsPanel extends VBox {
                 macro = new CounterMacro(counterManager, counterName, CounterMacro.Action.TOGGLE);
 
             }
-            case "Gif" -> macro = new GifMacro("");
+            case "Gif" -> {
+                String path = gifPathField.getText().trim();
+                if (!path.isEmpty()) {
+                    double x = Double.parseDouble(gifXPositionField.getText());
+                    double y = Double.parseDouble(gifYPositionField.getText());
+                    configManager.saveSelectedGifPosition(x, y);
+                    macro = new GifMacro(path, x, y);
+                } else {
+                    macro = null;
+                }
+            }
             case "System", "None" -> macro = null;
             default -> {
                 return;
@@ -200,6 +221,23 @@ public class ButtonSettingsPanel extends VBox {
         allowOverlapCheckBox.setSelected(configManager.getSelectedAllowOverlap());
     }
 
+    private void loadSelectedGifSettings() {
+        Macro macro = macroManager.getMacro(
+                configManager.getSelectedPage(),
+                configManager.getSelectedRow(),
+                configManager.getSelectedCol()
+        );
+
+        if (macro instanceof GifMacro gifMacro) {
+            gifPathField.setText(gifMacro.getFilePath());
+        } else {
+            gifPathField.clear();
+        }
+
+        gifXPositionField.setText(String.valueOf(configManager.getSelectedGifX()));
+        gifYPositionField.setText(String.valueOf(configManager.getSelectedGifY()));
+    }
+
     private void loadSelectedCounterPosition() {
         counterXPositionField.setText(String.valueOf(configManager.getSelectedCounterX()));
         counterYPositionField.setText(String.valueOf(configManager.getSelectedCounterY()));
@@ -210,6 +248,7 @@ public class ButtonSettingsPanel extends VBox {
     private void updateSettings() {
         updateControlStates();
         updateAudioSettings();
+        updateGifSettings();
         updateCounterSettings();
     }
 
@@ -241,6 +280,19 @@ public class ButtonSettingsPanel extends VBox {
         audioPathField.setDisable(!canEditAudio);
         audioPathBrowseButton.setDisable(!canEditAudio);
         allowOverlapCheckBox.setDisable(!canEditAudio);
+    }
+
+    private void updateGifSettings() {
+        boolean showGifSettings = configManager.hasSelection() && "Gif".equals(macroTypeBox.getValue());
+
+        setVisable(showGifSettings, gifFileSettings, gifXPositionLabel, gifXPositionField, gifYPositionLabel, gifYPositionField);
+
+        boolean canEditGif = showGifSettings && configureMode && configManager.hasSelection();
+
+        gifPathField.setDisable(!canEditGif);
+        gifPathBrowseButton.setDisable(!canEditGif);
+        gifXPositionField.setDisable(!canEditGif);
+        gifYPositionField.setDisable(!canEditGif);
     }
 
     private void updateCounterSettings() {
@@ -317,6 +369,34 @@ public class ButtonSettingsPanel extends VBox {
         });
     }
 
+    private void setupGifSettings() {
+        gifPathField.setPromptText("Select GIF Path");
+        gifPathField.setEditable(false);
+        gifPathField.setMaxWidth(Double.MAX_VALUE);
+
+        gifFileSettings.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(gifPathField, Priority.ALWAYS);
+        GridPane.setHgrow(gifFileSettings, Priority.ALWAYS);
+
+        gifPathBrowseButton.setOnAction(e -> {
+            FileChooser fileChooser = new FileChooser();
+            fileChooser.setTitle("Select GIF Path");
+            fileChooser.getExtensionFilters().add(
+                    new FileChooser.ExtensionFilter("GIF Files", "*.gif")
+            );
+
+            Window window = getScene() != null
+                    ? getScene().getWindow()
+                    : null;
+
+            File selectedFile = fileChooser.showOpenDialog(window);
+
+            if (selectedFile != null) {
+                gifPathField.setText(selectedFile.getAbsolutePath());
+            }
+        });
+    }
+
     private void setupButtonActions() {
         saveButton.setDisable(true);
         cancelButton.setDisable(true);
@@ -326,6 +406,7 @@ public class ButtonSettingsPanel extends VBox {
         cancelButton.setOnAction(e -> loadSelectedName());
         macroTypeBox.setOnAction(e -> {
             updateAudioSettings();
+            updateGifSettings();
             updateCounterSettings();
         });
     }
@@ -360,6 +441,13 @@ public class ButtonSettingsPanel extends VBox {
         form.add(allowOverlapLabel, 0, 3);
         form.add(allowOverlapCheckBox, 1, 3);
 
+        form.add(gifLabel, 0, 2);
+        form.add(gifFileSettings, 1, 2);
+        form.add(gifXPositionLabel, 0, 3);
+        form.add(gifXPositionField, 1, 3);
+        form.add(gifYPositionLabel, 0, 4);
+        form.add(gifYPositionField, 1, 4);
+
         form.add(counterXPositionLabel, 0, 2);
         form.add(counterXPositionField, 1, 2);
         form.add(counterYPositionLabel, 0, 3);
@@ -374,6 +462,8 @@ public class ButtonSettingsPanel extends VBox {
 
         audioLabel.visibleProperty().bind(audioFileSettings.visibleProperty());
         audioLabel.managedProperty().bind(audioFileSettings.managedProperty());
+        gifLabel.visibleProperty().bind(gifFileSettings.visibleProperty());
+        gifLabel.managedProperty().bind(gifFileSettings.managedProperty());
 
         return form;
     }

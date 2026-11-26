@@ -74,6 +74,16 @@ public class ButtonConfigManager {
         }
     }
 
+    public double getSelectedGifX() { return getSelected().gifPosX; }
+    public double getSelectedGifY() { return getSelected().gifPosY; }
+
+    public void saveSelectedGifPosition(double x, double y) {
+        if (hasSelection()) {
+            getSelected().gifPosX = x;
+            getSelected().gifPosY = y;
+        }
+    }
+
     // Counter-Buttons (Increase / Decrease / Reset)
 
     public ButtonRef getSelectedCounterIncrease() { return getSelected().counterIncreasePos; }

@@ -22,5 +22,7 @@ public class ButtonConfig {
     public ButtonRef counterDecreasePos = ButtonRef.NONE;
     public ButtonRef counterResetPos = ButtonRef.NONE;
 
-
+    // Gif
+    public double gifPosX = 100;
+    public double gifPosY = 100;
 }

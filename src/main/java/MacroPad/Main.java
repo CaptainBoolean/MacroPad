@@ -19,7 +19,7 @@ public class Main {
         CounterManager counterManager = new CounterManager();
 
         macroManager.setMacro(0, 0, 0, new AudioMacro("airhorn.mp3", true));
-        macroManager.setMacro(0, 0, 1, new GifMacro("explosion.gif"));
+        macroManager.setMacro(0, 0, 1, new GifMacro("explosion.gif", 100, 100));
 
         MacroPadApp.setDependencies(macroManager, pageManager, counterManager);
 
