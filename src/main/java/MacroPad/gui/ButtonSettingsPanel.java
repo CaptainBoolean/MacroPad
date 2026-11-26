@@ -1,4 +1,3 @@
-
 package MacroPad.gui;
 
 import MacroPad.macro.Macro;
@@ -10,6 +9,7 @@ import MacroPad.macro.impl.CounterMacro;
 import MacroPad.macro.impl.GifMacro;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.stage.FileChooser;
@@ -45,25 +45,13 @@ public class ButtonSettingsPanel extends VBox {
     private final Separator counterSeparator = new Separator();
 
     private final Label counterIncreaseLabel = new Label("Increase Button");
-    private final TextField counterIncreaseButtonRow = new TextField("");
-    private final TextField counterIncreaseButtonCol = new TextField("");
-    private final TextField counterincreaseButtonPage = new TextField("");
-    private final Button counterIncreaseChooseButton = new Button("Choose ...");
-    private final HBox counterIncreaseSettings = new HBox(8, counterIncreaseButtonRow, counterIncreaseButtonCol, counterincreaseButtonPage, counterIncreaseChooseButton);
+    private final ButtonPicker counterIncreasePicker = new ButtonPicker();
 
     private final Label counterDecreaseLabel = new Label("Decrease Button");
-    private final TextField counterDecreaseButtonRow = new TextField("");
-    private final TextField counterDecreaseButtonCol = new TextField("");
-    private final TextField counterDecreaseButtonPage = new TextField("");
-    private final Button counterDecreaseChooseButton = new Button("Choose ...");
-    private final HBox counterDecreaseSettings = new HBox(8, counterDecreaseButtonRow, counterDecreaseButtonCol, counterDecreaseButtonPage, counterDecreaseChooseButton);
+    private final ButtonPicker counterDecreasePicker = new ButtonPicker();
 
     private final Label counterResetLabel = new Label("Reset Button");
-    private final TextField counterResetButtonRow = new TextField("");
-    private final TextField counterResetButtonCol = new TextField("");
-    private final TextField counterResetButtonPage = new TextField("");
-    private final Button counterResetChooseButton = new Button("Choose ...");
-    private final HBox counterResetSettings = new HBox(8, counterResetButtonRow, counterResetButtonCol, counterResetButtonPage, counterResetChooseButton);
+    private final ButtonPicker counterResetPicker = new ButtonPicker();
 
     public ButtonSettingsPanel(MacroManager macroManager, ButtonConfigManager configManager, CounterManager counterManager) {
 
@@ -75,180 +63,24 @@ public class ButtonSettingsPanel extends VBox {
         setPadding(new Insets(20, 10, 20, 10));
         getStyleClass().add("settings-panel");
 
-        Label title = new Label("Button Settings");
-        title.setMaxWidth(Double.MAX_VALUE);
-        title.setAlignment(Pos.CENTER);
-        title.setStyle("-fx-text-fill: white; -fx-font-size: 18px;");
-
-        selectedButtonLabel.setStyle("-fx-text-fill: white;");
-
-        /* Global Button Settings */
-        buttonNameField.setPromptText("Button Name");
-        buttonNameField.setEditable(false);
-        buttonNameField.setDisable(true);
-
-        macroTypeBox.getItems().addAll("None", "Audio", "Counter", "Gif", "System");
-        macroTypeBox.setValue("None");
-        macroTypeBox.setDisable(true);
-
-        /* Audio Button Settings */
-        audioFileSettings.setVisible(false);
-        audioFileSettings.setManaged(false);
-
-        audioPathField.setPromptText("Select Audio Path");
-        audioPathField.setEditable(false);
-        audioPathField.setDisable(true);
-        audioPathBrowseButton.setDisable(true);
-
-        allowOverlapLabel.setVisible(false);
-        allowOverlapCheckBox.setVisible(false);
-        allowOverlapCheckBox.setManaged(false);
-
-        /* Counter Button Settings */
-
-        counterXPositionLabel.setVisible(false);
-        counterXPositionLabel.setManaged(false);
-        counterXPositionField.setVisible(false);
-        counterXPositionField.setManaged(false);
-
-        counterYPositionLabel.setVisible(false);
-        counterYPositionLabel.setManaged(false);
-        counterYPositionField.setVisible(false);
-        counterYPositionField.setManaged(false);
-
-        counterSeparator.setVisible(false);
-        counterSeparator.setManaged(false);
-
-        counterIncreaseLabel.setVisible(false);
-        counterIncreaseLabel.setManaged(false);
-        counterIncreaseButtonRow.setMaxWidth(40);
-        counterIncreaseButtonCol.setMaxWidth(40);
-        counterincreaseButtonPage.setMaxWidth(40);
-        counterIncreaseChooseButton.setMaxWidth(100);
-        counterIncreaseSettings.setAlignment(Pos.CENTER_LEFT);
-        counterIncreaseSettings.setVisible(false);
-        counterIncreaseSettings.setManaged(false);
-
-        counterDecreaseLabel.setVisible(false);
-        counterDecreaseLabel.setManaged(false);
-        counterDecreaseButtonRow.setMaxWidth(40);
-        counterDecreaseButtonCol.setMaxWidth(40);
-        counterDecreaseButtonPage.setMaxWidth(40);
-        counterDecreaseChooseButton.setMaxWidth(100);
-        counterDecreaseSettings.setVisible(false);
-        counterDecreaseSettings.setManaged(false);
-
-        counterResetLabel.setVisible(false);
-        counterResetLabel.setManaged(false);
-        counterResetButtonRow.setMaxWidth(40);
-        counterResetButtonCol.setMaxWidth(40);
-        counterResetButtonPage.setMaxWidth(40);
-        counterResetChooseButton.setMaxWidth(100);
-        counterResetSettings.setVisible(false);
-        counterResetSettings.setManaged(false);
-
-        /* Save/Cancel Button Settings */
-        saveButton.setDisable(true);
-        cancelButton.setDisable(true);
-
-        configureButton.setOnAction(e -> toggleConfigureMode());
-        saveButton.setOnAction(e -> saveConfig());
-        cancelButton.setOnAction(e -> loadSelectedName());
-        macroTypeBox.setOnAction(e -> {
-            updateAudioSettings();
-            updateCounterSettings();
-        });
-
-        audioPathBrowseButton.setOnAction(e -> {
-            FileChooser fileChooser = new FileChooser();
-            fileChooser.setTitle("Select Audio Path");
-            fileChooser.getExtensionFilters().add(
-                    new FileChooser.ExtensionFilter("Audio Files", "*.mp3")
-            );
-
-            Window window = getScene() != null
-                    ? getScene().getWindow()
-                    : null;
-
-            File selectedFile = fileChooser.showOpenDialog(window);
-
-            if (selectedFile != null) {
-                audioPathField.setText(selectedFile.getAbsolutePath());
-            }
-        });
-
-        GridPane form = new GridPane();
-        form.setHgap(12);
-        form.setVgap(14);
-        form.setMaxWidth(Double.MAX_VALUE);
-
-        ColumnConstraints labelColumn = new ColumnConstraints();
-        labelColumn.setMinWidth(95);
-        labelColumn.setPrefWidth(95);
-
-        ColumnConstraints inputColumn = new ColumnConstraints();
-        inputColumn.setHgrow(Priority.ALWAYS);
-
-        form.getColumnConstraints().addAll(labelColumn, inputColumn);
-
-        Label nameLabel = new Label("Button Name");
-        Label macroLabel = new Label("Macro Type");
-        Label audioLabel = new Label("Audio File");
-
-        form.add(nameLabel, 0, 0);
-        form.add(buttonNameField, 1, 0);
-
-        form.add(macroLabel, 0, 1);
-        form.add(macroTypeBox, 1, 1);
-
-        form.add(audioLabel, 0, 2);
-        form.add(audioFileSettings, 1, 2);
-        form.add(allowOverlapLabel, 0, 3);
-        form.add(allowOverlapCheckBox, 1, 3);
-
-        form.add(counterXPositionLabel, 0, 2);
-        form.add(counterXPositionField, 1, 2);
-        form.add(counterYPositionLabel, 0, 3);
-        form.add(counterYPositionField, 1, 3);
-        form.add(counterSeparator, 0, 4, 2, 1);
-        form.add(counterIncreaseLabel, 0, 5);
-        form.add(counterIncreaseSettings, 1, 5);
-        form.add(counterDecreaseLabel, 0, 6);
-        form.add(counterDecreaseSettings, 1, 6);
-        form.add(counterResetLabel, 0, 7);
-        form.add(counterResetSettings, 1, 7);
-
-        buttonNameField.setMaxWidth(Double.MAX_VALUE);
-        macroTypeBox.setMaxWidth(Double.MAX_VALUE);
-        audioFileSettings.setMaxWidth(Double.MAX_VALUE);
-        audioPathField.setMaxWidth(Double.MAX_VALUE);
-
-        HBox.setHgrow(audioPathField, Priority.ALWAYS);
-        GridPane.setHgrow(audioFileSettings, Priority.ALWAYS);
-
-        audioLabel.visibleProperty().bind(audioFileSettings.visibleProperty());
-        audioLabel.managedProperty().bind(audioFileSettings.managedProperty());
-
-        Region spacer = new Region();
-        VBox.setVgrow(spacer, Priority.ALWAYS);
-
-        HBox actionButtons = new HBox(10, saveButton, cancelButton);
-        actionButtons.setAlignment(Pos.CENTER_RIGHT);
+        setupGlobalSettings();
+        setupAudioSettings();
+        setupButtonActions();
 
         getChildren().addAll(
-                title,
+                createTitle(),
                 new Separator(),
                 configureButton,
                 selectedButtonLabel,
-                form,
-                spacer,
-                actionButtons
+                createForm(),
+                createSpacer(),
+                createActionButtons()
         );
+
+        updateSettings();
     }
 
-    public boolean isConfigureMode() {
-        return configureMode;
-    }
+    // --- Button Selection ---
 
     public void selectButton(int page, int row, int col) {
         configManager.selectButton(page, row, col);
@@ -260,10 +92,15 @@ public class ButtonSettingsPanel extends VBox {
         loadSelectedAudioSettings();
         loadSelectedCounterPosition();
 
-        updateControlStates();
-        updateAudioSettings();
-        updateCounterSettings();
+        updateSettings();
     }
+
+    // --- Configure Mode ---
+
+    public boolean isConfigureMode() {
+        return configureMode;
+    }
+
 
     private void toggleConfigureMode() {
 
@@ -279,20 +116,7 @@ public class ButtonSettingsPanel extends VBox {
 
         configureButton.setText(configureMode ? "Leave Configure Mode" : "Button Configure Mode");
 
-        updateControlStates();
-        updateAudioSettings();
-        updateCounterSettings();
-    }
-
-    private void updateControlStates() {
-        boolean hasSelection = configManager.hasSelection();
-        boolean canEdit = configureMode && hasSelection;
-
-        buttonNameField.setEditable(canEdit);
-        buttonNameField.setDisable(!canEdit);
-        macroTypeBox.setDisable(!canEdit);
-        saveButton.setDisable(!canEdit);
-        cancelButton.setDisable(!canEdit);
+        updateSettings();
     }
 
     private void saveConfig() {
@@ -381,16 +205,36 @@ public class ButtonSettingsPanel extends VBox {
         counterYPositionField.setText(String.valueOf(configManager.getSelectedCounterY()));
     }
 
+    // --- Update Settings ---
+
+    private void updateSettings() {
+        updateControlStates();
+        updateAudioSettings();
+        updateCounterSettings();
+    }
+
+    private static void setVisable(boolean shown, Node... nodes) {
+        for (Node node : nodes) {
+            node.setVisible(shown);
+            node.setManaged(shown);
+        }
+    }
+
+    private void updateControlStates() {
+        boolean hasSelection = configManager.hasSelection();
+        boolean canEdit = configureMode && hasSelection;
+
+        buttonNameField.setEditable(canEdit);
+        buttonNameField.setDisable(!canEdit);
+        macroTypeBox.setDisable(!canEdit);
+        saveButton.setDisable(!canEdit);
+        cancelButton.setDisable(!canEdit);
+    }
+
     private void updateAudioSettings() {
         boolean showAudioSettings = configManager.hasSelection() && "Audio".equals(macroTypeBox.getValue());
 
-        audioFileSettings.setVisible(showAudioSettings);
-        audioFileSettings.setManaged(showAudioSettings);
-
-        allowOverlapLabel.setVisible(showAudioSettings);
-        allowOverlapLabel.setManaged(showAudioSettings);
-        allowOverlapCheckBox.setVisible(showAudioSettings);
-        allowOverlapCheckBox.setManaged(showAudioSettings);
+        setVisable(showAudioSettings, audioFileSettings, allowOverlapLabel, allowOverlapCheckBox);
 
         boolean canEditAudio = showAudioSettings && configureMode && configManager.hasSelection();
 
@@ -402,43 +246,147 @@ public class ButtonSettingsPanel extends VBox {
     private void updateCounterSettings() {
         boolean showCounter = configManager.hasSelection() && "Counter".equals(macroTypeBox.getValue());
 
-        counterXPositionLabel.setVisible(showCounter);
-        counterXPositionLabel.setManaged(showCounter);
-
-        counterXPositionField.setVisible(showCounter);
-        counterXPositionField.setManaged(showCounter);
-
-        counterYPositionLabel.setVisible(showCounter);
-        counterYPositionLabel.setManaged(showCounter);
-
-        counterYPositionField.setVisible(showCounter);
-        counterYPositionField.setManaged(showCounter);
-
-        counterSeparator.setVisible(showCounter);
-        counterSeparator.setManaged(showCounter);
-
-        counterIncreaseLabel.setVisible(showCounter);
-        counterIncreaseLabel.setManaged(showCounter);
-        counterIncreaseSettings.setVisible(showCounter);
-        counterIncreaseSettings.setManaged(showCounter);
-
-        counterDecreaseLabel.setVisible(showCounter);
-        counterDecreaseLabel.setManaged(showCounter);
-        counterDecreaseSettings.setVisible(showCounter);
-        counterDecreaseSettings.setManaged(showCounter);
-
-        counterResetLabel.setVisible(showCounter);
-        counterResetLabel.setManaged(showCounter);
-        counterResetSettings.setVisible(showCounter);
-        counterResetSettings.setManaged(showCounter);
+        setVisable(showCounter,
+                counterXPositionLabel, counterXPositionField,
+                counterYPositionLabel, counterYPositionField,
+                counterSeparator,
+                counterIncreaseLabel, counterIncreasePicker,
+                counterDecreaseLabel, counterDecreasePicker,
+                counterResetLabel, counterResetPicker);
 
         boolean canEditCounter = showCounter && configureMode && configManager.hasSelection();
 
         counterXPositionField.setDisable(!canEditCounter);
         counterYPositionField.setDisable(!canEditCounter);
 
-        counterIncreaseSettings.setDisable(!canEditCounter);
-        counterDecreaseSettings.setDisable(!canEditCounter);
-        counterResetSettings.setDisable(!canEditCounter);
+        counterIncreasePicker.setDisable(!canEditCounter);
+        counterDecreasePicker.setDisable(!canEditCounter);
+        counterResetPicker.setDisable(!canEditCounter);
+    }
+
+    // --- Create Settings Panel ---
+
+    private Label createTitle() {
+        Label title = new Label("Button Settings");
+        title.setMaxWidth(Double.MAX_VALUE);
+        title.setAlignment(Pos.CENTER);
+        title.setStyle("-fx-text-fill: white; -fx-font-size: 18px;");
+
+        selectedButtonLabel.setStyle("-fx-text-fill: white;");
+
+        return title;
+    }
+
+    private void setupGlobalSettings() {
+        buttonNameField.setPromptText("Button Name");
+        buttonNameField.setEditable(false);
+        buttonNameField.setDisable(true);
+        buttonNameField.setMaxWidth(Double.MAX_VALUE);
+
+        macroTypeBox.getItems().addAll("None", "Audio", "Counter", "Gif", "System");
+        macroTypeBox.setValue("None");
+        macroTypeBox.setDisable(true);
+        macroTypeBox.setMaxWidth(Double.MAX_VALUE);
+    }
+
+    private void setupAudioSettings() {
+        audioPathField.setPromptText("Select Audio Path");
+        audioPathField.setEditable(false);
+        audioPathField.setMaxWidth(Double.MAX_VALUE);
+
+        audioFileSettings.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(audioPathField, Priority.ALWAYS);
+        GridPane.setHgrow(audioFileSettings, Priority.ALWAYS);
+
+        audioPathBrowseButton.setOnAction(e -> {
+            FileChooser fileChooser = new FileChooser();
+            fileChooser.setTitle("Select Audio Path");
+            fileChooser.getExtensionFilters().add(
+                    new FileChooser.ExtensionFilter("Audio Files", "*.mp3")
+            );
+
+            Window window = getScene() != null
+                    ? getScene().getWindow()
+                    : null;
+
+            File selectedFile = fileChooser.showOpenDialog(window);
+
+            if (selectedFile != null) {
+                audioPathField.setText(selectedFile.getAbsolutePath());
+            }
+        });
+    }
+
+    private void setupButtonActions() {
+        saveButton.setDisable(true);
+        cancelButton.setDisable(true);
+
+        configureButton.setOnAction(e -> toggleConfigureMode());
+        saveButton.setOnAction(e -> saveConfig());
+        cancelButton.setOnAction(e -> loadSelectedName());
+        macroTypeBox.setOnAction(e -> {
+            updateAudioSettings();
+            updateCounterSettings();
+        });
+    }
+
+    private GridPane createForm() {
+        GridPane form = new GridPane();
+        form.setHgap(12);
+        form.setVgap(14);
+        form.setMaxWidth(Double.MAX_VALUE);
+
+        ColumnConstraints labelColumn = new ColumnConstraints();
+        labelColumn.setMinWidth(95);
+        labelColumn.setPrefWidth(95);
+
+        ColumnConstraints inputColumn = new ColumnConstraints();
+        inputColumn.setHgrow(Priority.ALWAYS);
+
+        form.getColumnConstraints().addAll(labelColumn, inputColumn);
+
+        Label nameLabel = new Label("Button Name");
+        Label macroLabel = new Label("Macro Type");
+        Label audioLabel = new Label("Audio File");
+
+        form.add(nameLabel, 0, 0);
+        form.add(buttonNameField, 1, 0);
+
+        form.add(macroLabel, 0, 1);
+        form.add(macroTypeBox, 1, 1);
+
+        form.add(audioLabel, 0, 2);
+        form.add(audioFileSettings, 1, 2);
+        form.add(allowOverlapLabel, 0, 3);
+        form.add(allowOverlapCheckBox, 1, 3);
+
+        form.add(counterXPositionLabel, 0, 2);
+        form.add(counterXPositionField, 1, 2);
+        form.add(counterYPositionLabel, 0, 3);
+        form.add(counterYPositionField, 1, 3);
+        form.add(counterSeparator, 0, 4, 2, 1);
+        form.add(counterIncreaseLabel, 0, 5);
+        form.add(counterIncreasePicker, 1, 5);
+        form.add(counterDecreaseLabel, 0, 6);
+        form.add(counterDecreasePicker, 1, 6);
+        form.add(counterResetLabel, 0, 7);
+        form.add(counterResetPicker, 1, 7);
+
+        audioLabel.visibleProperty().bind(audioFileSettings.visibleProperty());
+        audioLabel.managedProperty().bind(audioFileSettings.managedProperty());
+
+        return form;
+    }
+
+    private Region createSpacer() {
+        Region spacer = new Region();
+        VBox.setVgrow(spacer, Priority.ALWAYS);
+        return spacer;
+    }
+
+    private HBox createActionButtons() {
+        HBox actionButtons = new HBox(10, saveButton, cancelButton);
+        actionButtons.setAlignment(Pos.CENTER_RIGHT);
+        return actionButtons;
     }
 }
