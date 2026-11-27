@@ -90,15 +90,15 @@ public class ButtonConfigManager {
     public ButtonRef getSelectedCounterDecrease() { return getSelected().counterDecreasePos; }
     public ButtonRef getSelectedCounterReset()    { return getSelected().counterResetPos; }
 
-    public void saveSelectedCounterIncrease(int page, int row, int col) {
-        if (hasSelection()) getSelected().counterIncreasePos = new ButtonRef(page, row, col);
+    public void saveSelectedCounterIncrease(ButtonRef ref) {
+        if (hasSelection()) getSelected().counterIncreasePos = ref;
     }
 
-    public void saveSelectedCounterDecrease(int page, int row, int col) {
-        if (hasSelection()) getSelected().counterDecreasePos = new ButtonRef(page, row, col);
+    public void saveSelectedCounterDecrease(ButtonRef ref) {
+        if (hasSelection()) getSelected().counterDecreasePos = ref;
     }
 
-    public void saveSelectedCounterReset(int page, int row, int col) {
-        if (hasSelection()) getSelected().counterResetPos = new ButtonRef(page, row, col);
+    public void saveSelectedCounterReset(ButtonRef ref) {
+        if (hasSelection()) getSelected().counterResetPos = ref;
     }
 }

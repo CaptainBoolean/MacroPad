@@ -102,6 +102,7 @@ public class ButtonSettingsPanel extends VBox {
         loadSelectedAudioSettings();
         loadSelectedGifSettings();
         loadSelectedCounterPosition();
+        loadSelectedCounterButtons();
 
         updateSettings();
     }
@@ -174,6 +175,18 @@ public class ButtonSettingsPanel extends VBox {
                 counter.setPosition(x, y);
                 macro = new CounterMacro(counterManager, counterName, CounterMacro.Action.TOGGLE);
 
+                ButtonConfig.ButtonRef increase = counterIncreasePicker.getRef();
+                configManager.saveSelectedCounterIncrease(increase);
+                bindCounterButton(increase, counterName, CounterMacro.Action.INCREMENT);
+
+                ButtonConfig.ButtonRef decrease = counterDecreasePicker.getRef();
+                configManager.saveSelectedCounterDecrease(decrease);
+                bindCounterButton(decrease, counterName, CounterMacro.Action.DECREMENT);
+
+                ButtonConfig.ButtonRef reset = counterResetPicker.getRef();
+                configManager.saveSelectedCounterReset(reset);
+                bindCounterButton(reset, counterName, CounterMacro.Action.RESET);
+
             }
             case "Gif" -> {
                 String path = gifPathField.getText().trim();
@@ -200,6 +213,17 @@ public class ButtonSettingsPanel extends VBox {
 
         loadSelectedName();
     }
+
+    private void bindCounterButton(ButtonConfig.ButtonRef ref, String counterName, CounterMacro.Action action) {
+        if(!ref.isValid()) {
+            return;
+        }
+
+        macroManager.setMacro(ref.page(), ref.row(), ref.col(), new CounterMacro(counterManager, counterName, action));
+    }
+
+
+    // --- Load Selected ---
 
     private void loadSelectedName() {
         buttonNameField.setText(configManager.getSelectedName());
@@ -241,6 +265,12 @@ public class ButtonSettingsPanel extends VBox {
     private void loadSelectedCounterPosition() {
         counterXPositionField.setText(String.valueOf(configManager.getSelectedCounterX()));
         counterYPositionField.setText(String.valueOf(configManager.getSelectedCounterY()));
+    }
+
+    private void loadSelectedCounterButtons() {
+        counterIncreasePicker.setRef(configManager.getSelectedCounterIncrease());
+        counterDecreasePicker.setRef(configManager.getSelectedCounterDecrease());
+        counterResetPicker.setRef(configManager.getSelectedCounterReset());
     }
 
     // --- Update Settings ---

@@ -24,6 +24,14 @@ public class ButtonPicker extends HBox {
     public int getRow()  { return readField(rowField); }
     public int getCol()  { return readField(colField); }
 
+    public ButtonConfig.ButtonRef getRef() {
+        return new ButtonConfig.ButtonRef(getPage(), getRow(), getCol());
+    }
+
+    public void setRef(ButtonConfig.ButtonRef ref) {
+        set(ref.page(), ref.row(), ref.col());
+    }
+
     public void set(int page, int row, int col) {
         writeField(pageField, page);
         writeField(rowField, row);
