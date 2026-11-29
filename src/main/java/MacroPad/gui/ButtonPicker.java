@@ -1,5 +1,6 @@
 package MacroPad.gui;
 
+import MacroPad.macro.config.ButtonRef;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.TextField;
@@ -24,11 +25,11 @@ public class ButtonPicker extends HBox {
     public int getRow()  { return readField(rowField); }
     public int getCol()  { return readField(colField); }
 
-    public ButtonConfig.ButtonRef getRef() {
-        return new ButtonConfig.ButtonRef(getPage(), getRow(), getCol());
+    public ButtonRef getRef() {
+        return new ButtonRef(getPage(), getRow(), getCol());
     }
 
-    public void setRef(ButtonConfig.ButtonRef ref) {
+    public void setRef(ButtonRef ref) {
         set(ref.page(), ref.row(), ref.col());
     }
 

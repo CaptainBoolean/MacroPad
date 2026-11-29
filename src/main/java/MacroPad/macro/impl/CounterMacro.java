@@ -1,6 +1,5 @@
 package MacroPad.macro.impl;
 
-import MacroPad.macro.Macro;
 import MacroPad.macro.Overlay.CounterManager;
 
 public class CounterMacro implements Macro {

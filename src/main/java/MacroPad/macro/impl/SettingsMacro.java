@@ -1,7 +1,5 @@
 package MacroPad.macro.impl;
 
-import MacroPad.macro.Macro;
-
 public class SettingsMacro implements Macro {
 
     @Override

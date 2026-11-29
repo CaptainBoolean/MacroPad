@@ -1,6 +1,5 @@
 package MacroPad.macro.impl;
 
-import MacroPad.macro.Macro;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.scene.Scene;

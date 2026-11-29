@@ -1,8 +1,11 @@
 package MacroPad.gui;
 
+import MacroPad.macro.MacroFactory;
 import MacroPad.macro.MacroManager;
 import MacroPad.macro.Overlay.CounterManager;
 import MacroPad.macro.Overlay.CounterOverlay;
+import MacroPad.macro.config.AudioConfig;
+import MacroPad.macro.config.GifConfig;
 import MacroPad.midi.PageManager;
 import javafx.application.Application;
 import javafx.geometry.Insets;
@@ -15,11 +18,13 @@ import org.w3c.dom.css.Counter;
 public class MacroPadApp extends Application {
 
     private static MacroManager macroManager;
+    private static MacroFactory macroFactory;
     private static PageManager pageManager;
     private static CounterManager counterManager;
 
-    public static void setDependencies(MacroManager macroManager, PageManager pageManager, CounterManager counterManager) {
+    public static void setDependencies(MacroManager macroManager,MacroFactory macroFactory, PageManager pageManager, CounterManager counterManager) {
         MacroPadApp.macroManager = macroManager;
+        MacroPadApp.macroFactory = macroFactory;
         MacroPadApp.pageManager = pageManager;
         MacroPadApp.counterManager = counterManager;
     }
@@ -27,7 +32,13 @@ public class MacroPadApp extends Application {
     @Override
     public void start(Stage stage) {
         ButtonConfigManager configManager = new ButtonConfigManager();
-        ButtonSettingsPanel settingsPanel = new ButtonSettingsPanel(macroManager, configManager, counterManager);
+        configManager.setConfig(0, 7, 0, new ButtonConfig("Kick",  new AudioConfig("techno-kick.wav", true)));
+        configManager.setConfig(0, 4, 0, new ButtonConfig("Snare", new AudioConfig("hard-snare.wav", true)));
+        configManager.setConfig(0, 7, 1, new ButtonConfig("Kick 2", new AudioConfig("techno-kick-coarse.wav", true)));
+        configManager.setConfig(0, 0, 1, new ButtonConfig("Explosion", new GifConfig("explosion.gif", 100, 100)));
+        macroManager.rebuild(configManager, macroFactory, counterManager);
+
+        ButtonSettingsPanel settingsPanel = new ButtonSettingsPanel(macroManager, macroFactory, configManager, counterManager);
         LaunchpadGrid launchpadGrid = new LaunchpadGrid(macroManager, pageManager, settingsPanel);
         SidebarPanel sidebar = new SidebarPanel();
 

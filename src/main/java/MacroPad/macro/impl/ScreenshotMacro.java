@@ -1,10 +1,5 @@
 package MacroPad.macro.impl;
 
-import MacroPad.macro.Macro;
-
-import java.awt.*;
-import java.awt.event.KeyEvent;
-
 public class ScreenshotMacro implements Macro {
 
     @Override

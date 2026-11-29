@@ -1,12 +1,9 @@
 package MacroPad.gui;
 
-import MacroPad.macro.Macro;
+import MacroPad.macro.config.*;
 import MacroPad.macro.MacroManager;
 import MacroPad.macro.Overlay.CounterManager;
 import MacroPad.macro.Overlay.CounterOverlay;
-import MacroPad.macro.impl.AudioMacro;
-import MacroPad.macro.impl.CounterMacro;
-import MacroPad.macro.impl.GifMacro;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -14,12 +11,14 @@ import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.stage.FileChooser;
 import javafx.stage.Window;
+import MacroPad.macro.MacroFactory;
 
 import java.io.File;
 
 public class ButtonSettingsPanel extends VBox {
 
     private final MacroManager macroManager;
+    private final MacroFactory macroFactory;
     private final ButtonConfigManager configManager;
     private final CounterManager counterManager;
 
@@ -62,9 +61,10 @@ public class ButtonSettingsPanel extends VBox {
     private final Label counterResetLabel = new Label("Reset Button");
     private final ButtonPicker counterResetPicker = new ButtonPicker();
 
-    public ButtonSettingsPanel(MacroManager macroManager, ButtonConfigManager configManager, CounterManager counterManager) {
+    public ButtonSettingsPanel(MacroManager macroManager, MacroFactory macroFactory, ButtonConfigManager configManager, CounterManager counterManager) {
 
         this.macroManager = macroManager;
+        this.macroFactory = macroFactory;
         this.configManager = configManager;
         this.counterManager = counterManager;
 
@@ -94,16 +94,9 @@ public class ButtonSettingsPanel extends VBox {
 
     public void selectButton(int page, int row, int col) {
         configManager.selectButton(page, row, col);
-
         selectedButtonLabel.setText("Page: " + (page + 1) + "  Row: " + (row + 1) + "  Col: " + (col + 1));
 
-        loadSelectedName();
-        macroTypeBox.setValue(configManager.getSelectedMacroType());
-        loadSelectedAudioSettings();
-        loadSelectedGifSettings();
-        loadSelectedCounterPosition();
-        loadSelectedCounterButtons();
-
+        loadSelectedConfig();
         updateSettings();
     }
 
@@ -142,135 +135,106 @@ public class ButtonSettingsPanel extends VBox {
             return;
         }
 
-        int page = configManager.getSelectedPage();
-        int row = configManager.getSelectedRow();
-        int col = configManager.getSelectedCol();
+        String name = buttonNameField.getText().trim();
 
-        Macro macro = null;
+        MacroConfig config = null;
 
         switch (macroType) {
+
             case "Audio" -> {
                 String path = audioPathField.getText().trim();
 
-                if (!path.isEmpty() && new File(path).isFile()) {
-                    boolean allowOverlap = allowOverlapCheckBox.isSelected();
-                    macro = new AudioMacro(path, allowOverlap);
-                } else {
-                    macro = null;
+                if (path.isEmpty() || !new File(path).isFile()) {
+                    return;
                 }
-            }
-            case "Counter" -> {
-                String counterName = buttonNameField.getText().trim();
 
-                if (counterName.isEmpty()) {
+                config = new AudioConfig(path, allowOverlapCheckBox.isSelected());
+            }
+
+            case "Gif" -> {
+                String path = gifPathField.getText().trim();
+
+                if (path.isEmpty() || !new File(path).isFile()) {
+                    return;
+                }
+
+                double x = Double.parseDouble(gifXPositionField.getText());
+                double y = Double.parseDouble(gifYPositionField.getText());
+
+                config = new GifConfig(path, x, y);
+            }
+
+            case "Counter" -> {
+                if (name.isEmpty()) {
                     return;
                 }
 
                 double x = Double.parseDouble(counterXPositionField.getText());
                 double y = Double.parseDouble(counterYPositionField.getText());
 
-                configManager.saveSelectedCounterPosition(x, y);
+                ButtonRef increase = counterIncreasePicker.getRef();
+                ButtonRef decrease = counterDecreasePicker.getRef();
+                ButtonRef reset = counterResetPicker.getRef();
 
-                CounterOverlay counter = counterManager.getOrCreateCounter(counterName);
+                config = new CounterConfig(name, x, y, increase, decrease, reset);
+
+                CounterOverlay counter = counterManager.getOrCreateCounter(name);
                 counter.setPosition(x, y);
-                macro = new CounterMacro(counterManager, counterName, CounterMacro.Action.TOGGLE);
-
-                ButtonConfig.ButtonRef increase = counterIncreasePicker.getRef();
-                configManager.saveSelectedCounterIncrease(increase);
-                bindCounterButton(increase, counterName, CounterMacro.Action.INCREMENT);
-
-                ButtonConfig.ButtonRef decrease = counterDecreasePicker.getRef();
-                configManager.saveSelectedCounterDecrease(decrease);
-                bindCounterButton(decrease, counterName, CounterMacro.Action.DECREMENT);
-
-                ButtonConfig.ButtonRef reset = counterResetPicker.getRef();
-                configManager.saveSelectedCounterReset(reset);
-                bindCounterButton(reset, counterName, CounterMacro.Action.RESET);
-
             }
-            case "Gif" -> {
-                String path = gifPathField.getText().trim();
-                if (!path.isEmpty()) {
-                    double x = Double.parseDouble(gifXPositionField.getText());
-                    double y = Double.parseDouble(gifYPositionField.getText());
-                    configManager.saveSelectedGifPosition(x, y);
-                    macro = new GifMacro(path, x, y);
-                } else {
-                    macro = null;
-                }
+
+            case "System", "None" -> {
+                config = null;
             }
-            case "System", "None" -> macro = null;
+
             default -> {
                 return;
             }
         }
 
-        configManager.saveSelectedName(buttonNameField.getText().trim());
-        configManager.saveSelectedMacroType(macroType);
-        configManager.saveSelectedAllowOverlap(allowOverlapCheckBox.isSelected());
-
-        macroManager.setMacro(page, row, col, macro);
-
-        loadSelectedName();
+        configManager.saveSelected(new ButtonConfig(name, config));
+        macroManager.rebuild(configManager, macroFactory, counterManager);
+        loadSelectedConfig();
     }
-
-    private void bindCounterButton(ButtonConfig.ButtonRef ref, String counterName, CounterMacro.Action action) {
-        if(!ref.isValid()) {
-            return;
-        }
-
-        macroManager.setMacro(ref.page(), ref.row(), ref.col(), new CounterMacro(counterManager, counterName, action));
-    }
-
 
     // --- Load Selected ---
 
-    private void loadSelectedName() {
-        buttonNameField.setText(configManager.getSelectedName());
-    }
+    private void loadSelectedConfig() {
+        ButtonConfig config = configManager.getSelected();
 
-    private void loadSelectedAudioSettings() {
-        Macro macro = macroManager.getMacro(
-                configManager.getSelectedPage(),
-                configManager.getSelectedRow(),
-                configManager.getSelectedCol()
-        );
-
-        if (macro instanceof AudioMacro audioMacro) {
-            audioPathField.setText(audioMacro.getFilePath());
-        } else {
-            audioPathField.clear();
+        if (config == null) {
+            return;
         }
 
-        allowOverlapCheckBox.setSelected(configManager.getSelectedAllowOverlap());
-    }
+        buttonNameField.setText(config.name());
 
-    private void loadSelectedGifSettings() {
-        Macro macro = macroManager.getMacro(
-                configManager.getSelectedPage(),
-                configManager.getSelectedRow(),
-                configManager.getSelectedCol()
-        );
+        MacroConfig macroConfig = config.macroConfig();
 
-        if (macro instanceof GifMacro gifMacro) {
-            gifPathField.setText(gifMacro.getFilePath());
-        } else {
-            gifPathField.clear();
+        switch (macroConfig) {
+            case AudioConfig audio -> {
+                macroTypeBox.setValue("Audio");
+
+                audioPathField.setText(audio.filePath());
+                allowOverlapCheckBox.setSelected(audio.allowOverlap());
+            }
+            case GifConfig gif -> {
+                macroTypeBox.setValue("Gif");
+
+                gifPathField.setText(gif.path());
+                gifXPositionField.setText(String.valueOf(gif.posX()));
+                gifYPositionField.setText(String.valueOf(gif.posY()));
+            }
+            case CounterConfig counter -> {
+                macroTypeBox.setValue("Counter");
+
+                counterXPositionField.setText(String.valueOf(counter.posX()));
+                counterYPositionField.setText(String.valueOf(counter.posY()));
+
+                counterIncreasePicker.setRef(counter.increaseButton());
+                counterDecreasePicker.setRef(counter.decreaseButton());
+                counterResetPicker.setRef(counter.resetButton());
+            }
+            case null, default -> macroTypeBox.setValue("None");
         }
-
-        gifXPositionField.setText(String.valueOf(configManager.getSelectedGifX()));
-        gifYPositionField.setText(String.valueOf(configManager.getSelectedGifY()));
-    }
-
-    private void loadSelectedCounterPosition() {
-        counterXPositionField.setText(String.valueOf(configManager.getSelectedCounterX()));
-        counterYPositionField.setText(String.valueOf(configManager.getSelectedCounterY()));
-    }
-
-    private void loadSelectedCounterButtons() {
-        counterIncreasePicker.setRef(configManager.getSelectedCounterIncrease());
-        counterDecreasePicker.setRef(configManager.getSelectedCounterDecrease());
-        counterResetPicker.setRef(configManager.getSelectedCounterReset());
     }
 
     // --- Update Settings ---
@@ -433,7 +397,7 @@ public class ButtonSettingsPanel extends VBox {
 
         configureButton.setOnAction(e -> toggleConfigureMode());
         saveButton.setOnAction(e -> saveConfig());
-        cancelButton.setOnAction(e -> loadSelectedName());
+        cancelButton.setOnAction(e -> loadSelectedConfig());
         macroTypeBox.setOnAction(e -> {
             updateAudioSettings();
             updateGifSettings();

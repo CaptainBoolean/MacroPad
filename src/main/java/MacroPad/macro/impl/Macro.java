@@ -1,4 +1,4 @@
-package MacroPad.macro;
+package MacroPad.macro.impl;
 
 public interface Macro {
     void execute();

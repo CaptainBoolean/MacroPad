@@ -1,6 +1,7 @@
 package MacroPad;
 
 import MacroPad.gui.MacroPadApp;
+import MacroPad.macro.MacroFactory;
 import MacroPad.macro.MacroManager;
 import MacroPad.macro.Overlay.CounterManager;
 import MacroPad.macro.Overlay.CounterOverlay;
@@ -17,13 +18,9 @@ public class Main {
         MacroManager macroManager = new MacroManager();
         PageManager pageManager = new PageManager();
         CounterManager counterManager = new CounterManager();
+        MacroFactory macroFactory = new MacroFactory(counterManager);
 
-        macroManager.setMacro(0, 7, 0, new AudioMacro("techno-kick.wav", true));
-        macroManager.setMacro(0, 4, 0, new AudioMacro("hard-snare.wav", true));
-        macroManager.setMacro(0, 7, 1, new AudioMacro("techno-kick-coarse.wav", true));
-        macroManager.setMacro(0, 0, 1, new GifMacro("explosion.gif", 100, 100));
-
-        MacroPadApp.setDependencies(macroManager, pageManager, counterManager);
+        MacroPadApp.setDependencies(macroManager, macroFactory, pageManager, counterManager);
 
         Thread midiThread = new Thread(() -> DeviceManager.start(macroManager, pageManager), "Launchpad-MIDI");
 

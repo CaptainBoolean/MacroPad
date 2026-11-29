@@ -1,6 +1,13 @@
 package MacroPad.macro;
 
+import MacroPad.gui.ButtonConfigManager;
+import MacroPad.macro.Overlay.CounterManager;
+import MacroPad.macro.config.ButtonRef;
+import MacroPad.macro.config.CounterConfig;
+import MacroPad.macro.config.MacroConfig;
 import MacroPad.macro.impl.*;
+
+import java.util.Arrays;
 
 public class MacroManager {
     private final Macro[][][] macros = new Macro[8][8][8];
@@ -15,6 +22,45 @@ public class MacroManager {
         topMacros[6] = new LockMacro();
         topMacros[7] = new ScreenshotMacro();
         topMacros[8] = new QuitMacro();
+    }
+
+    public void rebuild(ButtonConfigManager configManager, MacroFactory macroFactory, CounterManager counterManager) {
+        for (int p = 0; p < macros.length; p++) {
+            for (int r = 0; r < macros[p].length; r++) {
+                Arrays.fill(macros[p][r], null);
+            }
+        }
+
+        int size = configManager.size();
+
+        for(int p = 0; p < size; p++){
+            for(int r = 0; r < size; r++){
+                for(int c = 0; c < size; c++){
+                    MacroConfig config = configManager.get(p, r, c).macroConfig();
+                    if (config != null){
+                        macros[p][r][c] = macroFactory.create(config);
+                    }
+                }
+            }
+        }
+
+        for(int p = 0; p < size; p++){
+            for(int r = 0; r < size; r++){
+                for(int c = 0; c < size; c++){
+                    if (configManager.get(p, r, c).macroConfig() instanceof CounterConfig counter) {
+                        bind(counter.increaseButton(), new CounterMacro(counterManager, counter.name(), CounterMacro.Action.INCREMENT));
+                        bind(counter.decreaseButton(), new CounterMacro(counterManager, counter.name(), CounterMacro.Action.DECREMENT));
+                        bind(counter.resetButton(), new CounterMacro(counterManager, counter.name(), CounterMacro.Action.RESET));
+                    }
+                }
+            }
+        }
+    }
+
+    private void bind(ButtonRef ref, Macro macro){
+        if (ref.isValid()){
+            setMacro(ref.page(), ref.row(), ref.col(), macro);
+        }
     }
 
     public void setMacro(int page, int row, int col, Macro macro) {

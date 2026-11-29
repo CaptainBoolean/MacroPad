@@ -1,6 +1,5 @@
 package MacroPad.macro.impl;
 
-import MacroPad.macro.Macro;
 import javazoom.jl.player.Player;
 
 import javax.sound.sampled.*;
